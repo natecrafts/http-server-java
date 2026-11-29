@@ -19,12 +19,12 @@ import java.util.Set;
 import java.util.zip.GZIPOutputStream;
 
 /**
- * An OSI Layer 7 (application) HTTP/1.1 connection handler.
- * Routing is delegated to an {@link HttpRequestHandler}.
- * Supported features:
+ * An OSI Layer 7 (application) HTTP/1.1 connection handler. Routing is delegated to an {@link
+ * HttpRequestHandler}. Supported features:
+ *
  * <ul>
- *     <li>Keep alive</li>
- *     <li>GZIP compression</li>
+ *   <li>Keep alive
+ *   <li>GZIP compression
  * </ul>
  */
 public class HttpConnectionHandler implements TcpConnectionHandler {
@@ -82,9 +82,7 @@ public class HttpConnectionHandler implements TcpConnectionHandler {
         return keepAlive;
     }
 
-    /**
-     * Parses an HTTP request.
-     */
+    /** Parses an HTTP request. */
     static HttpRequest parseRequest(InputStream in) throws HttpException {
         String requestLine = parseRequestHeaderLine(in);
         String[] requestLineParts = requestLine.split(" ");
@@ -134,8 +132,8 @@ public class HttpConnectionHandler implements TcpConnectionHandler {
     }
 
     /**
-     * Parses a single line in the header of an HTTP request.
-     * For reference, see RFC 9112:
+     * Parses a single line in the header of an HTTP request. For reference, see RFC 9112:
+     *
      * @param in The input stream.
      * @return The next line in the header of an HTTP request.
      * @throws HttpException if there is an error parsing the HTTP request.

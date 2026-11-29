@@ -4,8 +4,6 @@ repos:
     rev: v2.0.0
     hooks:
       - id: google-java-format-aosp
-        args:
-          - --skip-javadoc-formatting
 
   - repo: https://github.com/psf/black-pre-commit-mirror
     rev: 26.10.1

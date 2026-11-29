@@ -20,9 +20,10 @@ import java.util.concurrent.atomic.AtomicInteger;
 public class TcpServerTest {
     /**
      * Read all bytes from a localhost server using a client socket.
-     * @param port                The port on which the server is listening for connection.
+     *
+     * @param port The port on which the server is listening for connection.
      * @param socketTimeoutMillis The timeout for the client socket.
-     * @return                    All bytes read from the server.
+     * @return All bytes read from the server.
      */
     byte[] readAllFromServer(int port, int socketTimeoutMillis) throws IOException {
         try (Socket clientSocket = new Socket("127.0.0.1", port)) {
@@ -37,8 +38,8 @@ public class TcpServerTest {
     }
 
     /**
-     * This test makes sure if the first request results in the handler throwing an IOException,
-     * the TcpServer still allows for the second request to be handled successfully.
+     * This test makes sure if the first request results in the handler throwing an IOException, the
+     * TcpServer still allows for the second request to be handled successfully.
      */
     @Test
     void shouldHandleIOExceptionFromTcpConnectionHandler() throws Exception {

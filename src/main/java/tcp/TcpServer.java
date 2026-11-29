@@ -15,28 +15,26 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.ThreadFactory;
 
 /**
- * An OSI Layer 4 (transport) TCP server that accepts connections and dispatches each
- * connection to a {@link TcpConnectionHandler}.
- * The server handles connections concurrently, each on a virtual thread.
+ * An OSI Layer 4 (transport) TCP server that accepts connections and dispatches each connection to
+ * a {@link TcpConnectionHandler}. The server handles connections concurrently, each on a virtual
+ * thread.
  */
 public class TcpServer implements AutoCloseable {
     private static final Logger log = LoggerFactory.getLogger(TcpServer.class);
 
     /**
-     * The connection handler, which may be one that adheres to a protocol built
-     * on top of TCP (e.g. HTTP).
+     * The connection handler, which may be one that adheres to a protocol built on top of TCP (e.g.
+     * HTTP).
      */
     private final TcpConnectionHandler connectionHandler;
 
     /**
-     * The initial port value that this server should bind to.
-     * If this is 0, the kernel atomically picks and binds to any unused ephemeral port.
+     * The initial port value that this server should bind to. If this is 0, the kernel atomically
+     * picks and binds to any unused ephemeral port.
      */
     private final int initialPort;
 
-    /**
-     * A listening socket to accept new connections.
-     */
+    /** A listening socket to accept new connections. */
     private ServerSocket listeningSocket;
 
     public TcpServer(TcpConnectionHandler connectionHandler, int initialPort) {
@@ -50,9 +48,10 @@ public class TcpServer implements AutoCloseable {
     }
 
     /**
-     * Accepts TCP connections and handle each one on a new virtual thread.
-     * This must be called after {@link #bind}. Once {@link #bind} returns, clients can connect
-     * to the server even before this method starts accepting connections.
+     * Accepts TCP connections and handle each one on a new virtual thread. This must be called
+     * after {@link #bind}. Once {@link #bind} returns, clients can connect to the server even
+     * before this method starts accepting connections.
+     *
      * @throws IllegalStateException if {@link #bind()} has not been called.
      */
     public void run() throws IOException {
@@ -97,9 +96,8 @@ public class TcpServer implements AutoCloseable {
     }
 
     /**
-     * Creates the listening socket and binds it to a local IP address and TCP port.
-     * This must be called before the server can handle requests and only called once
-     * for a server instance.
+     * Creates the listening socket and binds it to a local IP address and TCP port. This must be
+     * called before the server can handle requests and only called once for a server instance.
      */
     public void bind() throws IOException {
         if (listeningSocket != null) {
@@ -131,8 +129,9 @@ public class TcpServer implements AutoCloseable {
     }
 
     /**
-     * Get the port that the listening socket of this server is bound to.
-     * This must be called after {@link #bind}.
+     * Get the port that the listening socket of this server is bound to. This must be called after
+     * {@link #bind}.
+     *
      * @throws IllegalStateException if {@link #bind()} has not been called.
      */
     public int getPort() {
@@ -144,9 +143,9 @@ public class TcpServer implements AutoCloseable {
 
     /**
      * Handles a TCP connection.
-     * @param connectionSocket The connection socket. After this ends, the connection socket
-     *                         also gets closed. In a way, the method becomes the "owner" of
-     *                         the connectionSocket object.
+     *
+     * @param connectionSocket The connection socket. After this ends, the connection socket also
+     *     gets closed. In a way, the method becomes the "owner" of the connectionSocket object.
      */
     void handleConnection(Socket connectionSocket) {
         try (connectionSocket) {
@@ -163,9 +162,7 @@ public class TcpServer implements AutoCloseable {
         }
     }
 
-    /**
-     * Closes the listening socket of the server and stops listening to new requests.
-     */
+    /** Closes the listening socket of the server and stops listening to new requests. */
     @Override
     public void close() throws IOException {
         if (listeningSocket != null) {
