@@ -33,26 +33,4 @@ public class HttpRequest {
                 && Objects.equals(headers, other.headers)
                 && Arrays.equals(body, other.body);
     }
-
-    @Override
-    public int hashCode() {
-        return Objects.hash(method, path, version, headers);
-    }
-
-    @Override
-    public String toString() {
-        return "HttpRequest{"
-                + "method='"
-                + method
-                + '\''
-                + ", path='"
-                + path
-                + '\''
-                + ", version='"
-                + version
-                + '\''
-                + ", headers="
-                + headers
-                + '}';
-    }
 }
