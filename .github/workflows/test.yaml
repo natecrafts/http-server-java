@@ -22,7 +22,7 @@ jobs:
           cache: maven
 
       - name: Test
-        run: mvn test -Pcoverage
+        run: ./mvnw test -Pcoverage
 
       - name: Get test coverage
         run: |
