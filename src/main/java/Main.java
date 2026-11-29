@@ -15,15 +15,30 @@ import java.nio.file.Path;
 
 @Command(name = "http-server", mixinStandardHelpOptions = true)
 public class Main implements Runnable {
+    static final int DEFAULT_PORT = 4221;
+
     @Option(names = "--directory", description = "Directory to serve files from")
     private Path directory;
 
-    @Override
-    public void run() {
+    @Option(
+            names = "--port",
+            description =
+                    "TCP port to listen on (default: ${DEFAULT-VALUE}, 0 for an OS-assigned port)",
+            defaultValue = "" + DEFAULT_PORT)
+    private int port;
+
+    TcpServer openServer() throws IOException {
         HttpRequestHandler codeCraftersRequestHandler = new CodeCraftersRequestHandler(directory);
         HttpConnectionHandler codeCraftersConnectionHandler =
                 new HttpConnectionHandler(codeCraftersRequestHandler);
-        try (TcpServer server = new TcpServer(codeCraftersConnectionHandler, 4221)) {
+        TcpServer server = new TcpServer(codeCraftersConnectionHandler, port);
+        server.bind();
+        return server;
+    }
+
+    @Override
+    public void run() {
+        try (TcpServer server = openServer()) {
             server.run();
         } catch (IOException e) {
             throw new UncheckedIOException("I/O error while running TCP server.", e);

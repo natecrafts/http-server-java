@@ -78,34 +78,40 @@ public class HttpConnectionHandlerTest {
                                     + "User-Agent: curl/8.7.1\r\n"
                                     + "Accept: */*\r\n\r\n",
                             // response
-                            "HTTP/1.1 200 OK\r\n\r\n"),
+                            "HTTP/1.1 200 OK\r\n" + "Content-Length: 0\r\n\r\n"),
                     Arguments.of(
                             "GET /abcdefg -> 404",
                             "GET /abcdefg HTTP/1.1\r\n"
                                     + "Host: localhost:4221\r\n"
                                     + "User-Agent: curl/8.7.1\r\n"
                                     + "Accept: */*\r\n\r\n",
-                            "HTTP/1.1 404 Not Found\r\n\r\n"),
+                            "HTTP/1.1 404 Not Found\r\n" + "Content-Length: 0\r\n\r\n"),
                     Arguments.of(
                             "GET /echo -> 404",
                             "GET /echo HTTP/1.1\r\n"
                                     + "Host: localhost:4221\r\n"
                                     + "User-Agent: curl/8.7.1\r\n"
                                     + "Accept: */*\r\n\r\n",
-                            "HTTP/1.1 404 Not Found\r\n\r\n"),
+                            "HTTP/1.1 404 Not Found\r\n" + "Content-Length: 0\r\n\r\n"),
                     // 400 Bad Request
                     Arguments.of(
                             "Empty stream -> 400",
                             "",
-                            "HTTP/1.1 400 Bad Request\r\n" + "Connection: close\r\n\r\n"),
+                            "HTTP/1.1 400 Bad Request\r\n"
+                                    + "Content-Length: 0\r\n"
+                                    + "Connection: close\r\n\r\n"),
                     Arguments.of(
                             "Truncated request line -> 400",
                             "GET / HTTP/1.1",
-                            "HTTP/1.1 400 Bad Request\r\n" + "Connection: close\r\n\r\n"),
+                            "HTTP/1.1 400 Bad Request\r\n"
+                                    + "Content-Length: 0\r\n"
+                                    + "Connection: close\r\n\r\n"),
                     Arguments.of(
                             "Truncated headers -> 400",
                             "GET / HTTP/1.1\r\nHost: localhost:4221\r\n",
-                            "HTTP/1.1 400 Bad Request\r\n" + "Connection: close\r\n\r\n"),
+                            "HTTP/1.1 400 Bad Request\r\n"
+                                    + "Content-Length: 0\r\n"
+                                    + "Connection: close\r\n\r\n"),
                     // /echo/{msg}
                     Arguments.of(
                             "GET /echo/abc -> 200",
@@ -144,7 +150,7 @@ public class HttpConnectionHandlerTest {
                                     + "Host: localhost:4221\r\n"
                                     + "User-Agent: curl/8.7.1\r\n"
                                     + "Accept: */*\r\n\r\n",
-                            "HTTP/1.1 404 Not Found\r\n\r\n"),
+                            "HTTP/1.1 404 Not Found\r\n" + "Content-Length: 0\r\n\r\n"),
                     // Accept-Encoding and Content-Encoding (unsupported encodings)
                     Arguments.of(
                             "Request with Accept-Encoding: invalid-encoding -> Response without"
@@ -255,21 +261,21 @@ public class HttpConnectionHandlerTest {
                                     + "Host: localhost:4221\r\n"
                                     + "User-Agent: curl/8.7.1\r\n"
                                     + "Accept: */*\r\n\r\n",
-                            "HTTP/1.1 404 Not Found\r\n\r\n"),
+                            "HTTP/1.1 404 Not Found\r\nContent-Length: 0\r\n\r\n"),
                     Arguments.of(
                             "Directory path -> 404",
                             "GET /files/ HTTP/1.1\r\n"
                                     + "Host: localhost:4221\r\n"
                                     + "User-Agent: curl/8.7.1\r\n"
                                     + "Accept: */*\r\n\r\n",
-                            "HTTP/1.1 404 Not Found\r\n\r\n"),
+                            "HTTP/1.1 404 Not Found\r\nContent-Length: 0\r\n\r\n"),
                     Arguments.of(
                             "Path traversal -> 404",
                             "GET /files/../secret.txt HTTP/1.1\r\n"
                                     + "Host: localhost:4221\r\n"
                                     + "User-Agent: curl/8.7.1\r\n"
                                     + "Accept: */*\r\n\r\n",
-                            "HTTP/1.1 404 Not Found\r\n\r\n"));
+                            "HTTP/1.1 404 Not Found\r\nContent-Length: 0\r\n\r\n"));
 
     @ParameterizedTest(name = "{0}")
     @FieldSource("HANDLE_FILE_REQUEST_CASES")
@@ -323,7 +329,9 @@ public class HttpConnectionHandlerTest {
         Path filePath = servedDir.resolve("number");
         String fileContent = Files.readString(filePath, StandardCharsets.US_ASCII);
 
-        assertEquals("HTTP/1.1 201 Created\r\n\r\n", out.toString(StandardCharsets.US_ASCII));
+        assertEquals(
+                "HTTP/1.1 201 Created\r\nContent-Length: 0\r\n\r\n",
+                out.toString(StandardCharsets.US_ASCII));
         assertEquals(requestBody, fileContent);
     }
 

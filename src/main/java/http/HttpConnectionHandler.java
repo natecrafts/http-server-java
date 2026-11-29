@@ -200,6 +200,8 @@ public class HttpConnectionHandler implements TcpConnectionHandler {
         }
         if (response.body != null) {
             header.append("Content-Length: ").append(responseBody.length).append("\r\n");
+        } else {
+            header.append("Content-Length: 0").append("\r\n");
         }
         if (!keepAlive) {
             header.append("Connection: close").append("\r\n");
