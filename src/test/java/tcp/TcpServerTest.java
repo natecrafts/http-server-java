@@ -41,7 +41,7 @@ public class TcpServerTest {
      * the TcpServer still allows for the second request to be handled successfully.
      */
     @Test
-    void shouldHandleIOExceptionFromTcpConnectionHandler() {
+    void shouldHandleIOExceptionFromTcpConnectionHandler() throws Exception {
         byte[] expectedResponse = "ok".getBytes(StandardCharsets.US_ASCII);
 
         AtomicInteger counter = new AtomicInteger(0);
@@ -62,29 +62,63 @@ public class TcpServerTest {
                 TcpServer server = new TcpServer(twoConnectionsHandler)) {
             server.bind();
             int port = server.getPort();
-            executor.execute(server::run);
+
+            // To run the server in a separate thread, we create a Callable<Void> and pass it to
+            // executor.submit. We use executor.submit with a Callable as it allows server.run()
+            // to throw the checked IOException on the background thread.
+            Callable<Void> runServerCallable =
+                    () -> {
+                        server.run();
+                        return null; // This is needed to create a Callable<Void>
+                    };
+            executor.submit(runServerCallable);
 
             int clientSocketTimeoutMillis = 2000;
             byte[] response1 = readAllFromServer(port, clientSocketTimeoutMillis);
             byte[] response2 = readAllFromServer(port, clientSocketTimeoutMillis);
             assertArrayEquals(new byte[0], response1);
             assertArrayEquals(expectedResponse, response2);
-        } catch (IOException e) {
-            throw new RuntimeException(e);
         }
     }
 
     @Test
-    void shouldThrowWhenGettingPortBeforeBind() {
+    void shouldThrowWhenGettingPortBeforeBind() throws IOException {
         try (TcpServer server = new TcpServer((_, _) -> {})) {
             assertThrows(IllegalStateException.class, server::getPort);
-        } catch (IOException e) {
-            throw new RuntimeException(e);
         }
     }
 
     @Test
-    void shouldHandleConcurrentConnections() {
+    void shouldThrowWhenRunningBeforeBind() throws IOException {
+        try (TcpServer server = new TcpServer((_, _) -> {})) {
+            assertThrows(IllegalStateException.class, server::run);
+        }
+    }
+
+    @Test
+    void shouldThrowWhenBindIsCalledTwice() throws IOException {
+        try (TcpServer server = new TcpServer((_, _) -> {})) {
+            server.bind();
+            assertThrows(IllegalStateException.class, server::bind);
+        }
+    }
+
+    @Test
+    void shouldThrowWhenPortIsAlreadyInUse() throws IOException {
+        TcpConnectionHandler handler = (_, _) -> {};
+        try (TcpServer server1 = new TcpServer(handler)) {
+            server1.bind();
+            try (TcpServer server2 = new TcpServer(handler, server1.getPort())) {
+                // The bind method declares IOException.
+                assertThrows(IOException.class, server2::bind);
+                // The getPort method declares IllegalStateException.
+                assertThrows(IllegalStateException.class, server2::getPort);
+            }
+        }
+    }
+
+    @Test
+    void shouldHandleConcurrentConnections() throws Exception {
         byte[] expectedResponse = "ok".getBytes(StandardCharsets.US_ASCII);
 
         int latchTimeoutMillis = 2000;
@@ -130,7 +164,16 @@ public class TcpServerTest {
                 TcpServer server = new TcpServer(twoConcurrentConnectionsHandler)) {
             server.bind();
             int port = server.getPort();
-            executor.execute(server::run);
+
+            // To run the server in a separate thread, we create a Callable<Void> and pass it to
+            // executor.submit. We use executor.submit with a Callable as it allows server.run()
+            // to throw the checked IOException on the background thread.
+            Callable<Void> runServerCallable =
+                    () -> {
+                        server.run();
+                        return null; // This is needed to create a Callable<Void>
+                    };
+            executor.submit(runServerCallable);
 
             // Make sure the timeout of the client socket is larger than the timeout of the
             // count-down latch used to test whether the server can handle concurrent requests.
@@ -156,8 +199,6 @@ public class TcpServerTest {
             }
             assertArrayEquals(expectedResponse, response1);
             assertArrayEquals(expectedResponse, response2);
-        } catch (IOException e) {
-            throw new RuntimeException(e);
         }
     }
 }

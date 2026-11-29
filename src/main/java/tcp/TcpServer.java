@@ -6,7 +6,6 @@ import org.slf4j.LoggerFactory;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
-import java.io.UncheckedIOException;
 import java.net.InetSocketAddress;
 import java.net.ServerSocket;
 import java.net.Socket;
@@ -50,21 +49,21 @@ public class TcpServer implements AutoCloseable {
         this(connectionHandler, 0);
     }
 
-    public void run() {
+    /**
+     * Accepts TCP connections and handle each one on a new virtual thread.
+     * This must be called after {@link #bind}. Once {@link #bind} returns, clients can connect
+     * to the server even before this method starts accepting connections.
+     * @throws IllegalStateException if {@link #bind()} has not been called.
+     */
+    public void run() throws IOException {
         log.info("Starting TCP server...");
 
-        // Only create a listeningSocket if it is not yet created.
         if (listeningSocket == null) {
-            try {
-                bind();
-            } catch (IOException e) {
-                throw new UncheckedIOException(
-                        "Cannot bind the server to port " + initialPort + ".", e);
-            }
+            throw new IllegalStateException("Server is not bound. Need to call bind() first.");
         }
 
         log.info(
-                "Running TCP server at {}:{}",
+                "Accepting TCP connections at {}:{}",
                 listeningSocket.getInetAddress().getHostAddress(),
                 getPort());
 
@@ -91,12 +90,9 @@ public class TcpServer implements AutoCloseable {
             if (listeningSocket.isClosed()) {
                 log.info("Server closed.");
             } else {
-                throw new UncheckedIOException(
+                throw new IOException(
                         "Socket error while accepting connections on port " + getPort() + ".", e);
             }
-        } catch (IOException e) {
-            throw new UncheckedIOException(
-                    "I/O error while accepting connections on port " + getPort() + ".", e);
         }
     }
 
@@ -135,13 +131,13 @@ public class TcpServer implements AutoCloseable {
     }
 
     /**
+     * Get the port that the listening socket of this server is bound to.
      * This must be called after {@link #bind}.
-     * @return The port that the listening socket of this server is bound to.
+     * @throws IllegalStateException if {@link #bind()} has not been called.
      */
     public int getPort() {
         if (listeningSocket == null) {
-            throw new IllegalStateException(
-                    "The listening socket has not been created and bound to a port.");
+            throw new IllegalStateException("Server is not bound. Need to call bind() first.");
         }
         return listeningSocket.getLocalPort();
     }
