@@ -5,6 +5,8 @@ import org.slf4j.LoggerFactory;
 
 import tcp.TcpConnectionHandler;
 
+import java.io.BufferedInputStream;
+import java.io.BufferedOutputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
@@ -40,7 +42,10 @@ public class HttpConnectionHandler implements TcpConnectionHandler {
 
     @Override
     public void handle(InputStream in, OutputStream out) throws IOException {
-        while (handleRequest(in, out)) {}
+        // Use buffered-IO to minimize the number of syscalls for IO.
+        BufferedInputStream bufferedIn = new BufferedInputStream(in);
+        BufferedOutputStream bufferedOut = new BufferedOutputStream(out);
+        while (handleRequest(bufferedIn, bufferedOut)) {}
     }
 
     /**
@@ -175,9 +180,6 @@ public class HttpConnectionHandler implements TcpConnectionHandler {
     static void sendResponse(
             OutputStream out, HttpResponse response, boolean keepAlive, String contentEncoding)
             throws IOException {
-        // Use a byte buffer to minimize the number of syscalls taken to send the response.
-        ByteArrayOutputStream buf = new ByteArrayOutputStream();
-
         StringBuilder header = new StringBuilder();
         // Response line
         header.append("HTTP/1.1 ");
@@ -207,13 +209,12 @@ public class HttpConnectionHandler implements TcpConnectionHandler {
 
         header.append("\r\n");
         // Use the US_ASCII charset to encode the header to comply with RFC 9110 and RFC 9112.
-        buf.write(header.toString().getBytes(StandardCharsets.US_ASCII));
+        out.write(header.toString().getBytes(StandardCharsets.US_ASCII));
 
         if (responseBody != null) {
-            buf.write(responseBody);
+            out.write(responseBody);
         }
 
-        out.write(buf.toByteArray());
         out.flush();
     }
 
